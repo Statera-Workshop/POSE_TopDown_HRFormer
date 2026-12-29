@@ -1,9 +1,9 @@
 {
   "assets": [
     {
-      "file": "po_hrformer_model.pth",
-      "run": "po_hrformer",
-      "sha256": "e7cc081b345b248fe6ffe923f1950da6fad97cdfd30d36908693d1ee2b111a7f",
+      "file": "po_hrformer_v2_model.pth",
+      "run": "po_hrformer_v2",
+      "sha256": "a2258599cf0a742eea9fd25d012f532aa527bb65bba92970b110252ab251c23e",
       "mb": 7.4
     }
   ]

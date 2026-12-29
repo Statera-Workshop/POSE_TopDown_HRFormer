@@ -1,6 +1,6 @@
 # POSE_TopDown_HRFormer
 
-**PAI-SG Phase 11 `HRFormer` - S-verification FAILED - challengers welcome**
+**PAI-SG Phase 11 `HRFormer` - first-pass (S) check passed: it runs and does better than a simple reference on simple data**
 
 Part of the Physical AI Spider Grid (PAI-SG) of the Statera Working Group. **S level**: one fixed setting, no tuning, judged on seed 777, small controlled data. It is not a benchmark and not evidence for a robot, a Jetson or a driving stack.
 
@@ -8,7 +8,7 @@ Part of the Physical AI Spider Grid (PAI-SG) of the Statera Working Group. **S l
 
 | item | function (Taxonomy) | learning paradigm | evidence_level | S verdict (seed 777) | value (seed 777) | seeds passed |
 |---|---|---|---|---|---|---|
-| HRFormer | `perception.pose_keypoint` | supervised | from_scratch, S budget | fail(below_min) | 0.000 | 0 / 1 |
+| HRFormer | `perception.pose_keypoint` | supervised | from_scratch, S budget | pass | 1.000 | 1 / 1 |
 
 ## Method
 
@@ -26,7 +26,7 @@ Value: PCK@0.1 (joint within 10 % of the figure height).
 
 | seed | run | value | reference | minimum | loss first 10 % -> last 10 % | S verdict |
 |---|---|---|---|---|---|---|
-| 777 | `po_hrformer` | 0.000 | 0.613 | 0.812 | 2.657 -> 0.886 | fail(below_min) |
+| 777 | `po_hrformer_v2` | 1.000 | 0.613 | 0.812 | 0.282 -> 0.007 | pass |
 
 ![training loss](curve.png)
 
@@ -34,37 +34,37 @@ Value: PCK@0.1 (joint within 10 % of the figure height).
 
 | key | value |
 |---|---|
-| params | 1796781 |
+| params | 1798125 |
 | bs | 32 |
-| train_min | 7.1 |
-| pck_005 | 0.0 |
+| train_min | 7.3 |
+| pck_005 | 0.9993 |
 | mean_pose_pck | 0.6125 |
-| peak_vram_gb | 0.96 |
+| peak_vram_gb | 0.98 |
 
 </details>
 
 Synthetic figures only: this says nothing about accuracy on real people (COCO, MPII, Human3.6M).
 
-## Known failures - challengers welcome
+## Earlier version (kept)
 
-**This method did not pass the S rule here (seed 777).** The failed runs are published as they are:
+First version: an error of this re-implementation, not of HRFormer: without normalisation after the branch fusion the network collapsed to empty heat maps (PCK 0); v2 adds BatchNorm after every fusion, and GELU there.
 
-- seed 777 (`po_hrformer`): fail(below_min) - 0.0 < 0.8125
-
-If you can make it pass on the same data and budget, please open an Issue or a Pull Request with your change and the resulting `results/<run>/` files.
+| seed | run | value | reference | minimum | loss first 10 % -> last 10 % | S verdict |
+|---|---|---|---|---|---|---|
+| 777 | `po_hrformer` | 0.000 | 0.613 | 0.812 | 2.657 -> 0.886 | fail(below_min) |
 
 S rule: completed; mean training loss of the last 10 % of the steps <= 0.8 x the first 10 %; value >= minimum. All limits were fixed before the runs.
 
 ## Weights
 
-Release v1.0: `po_hrformer_model.pth` (7.4 MB), SHA-256 `e7cc081b345b248fe6ffe923f1950da6fad97cdfd30d36908693d1ee2b111a7f`.
+Release v1.0: `po_hrformer_v2_model.pth` (7.4 MB), SHA-256 `a2258599cf0a742eea9fd25d012f532aa527bb65bba92970b110252ab251c23e`.
 
 ## Reproduce
 
 ```bash
 export P2_ROOT=$PWD/work && mkdir -p $P2_ROOT/datasets   # put the data named above in $P2_ROOT/datasets
 cd code
-P2_SEED=777 python p11_pose.py --model hrformer --name po_hrformer
+P2_SEED=777 python p11_pose.py --model hrformer --name po_hrformer_v2
 python s_table.py
 ```
 
